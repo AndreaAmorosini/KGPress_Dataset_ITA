@@ -277,7 +277,7 @@ def validate_annotations(payload: object, article: object) -> list[ValidationIss
         for evidence_index, span in enumerate(utterance["evidence"]):
             path = f"/utterances/{index}/evidence/{evidence_index}"
             issues.extend(
-                _validate_span(span["span"], document, path)
+                _validate_span(span, document, path)
             )
             
     issues.extend(_validate_local_references(bundle))
