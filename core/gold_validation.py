@@ -127,7 +127,7 @@ def _validate_graph_integrity(
     first_edge_by_key: dict[tuple[object, ...], int] = {}
     
     for index, edge in enumerate(gold["core_edges"]):
-        path = f"core_edges/{index}"
+        path = f"/core_edges/{index}"
         edge_id = edge["id"]
         
         if edge_id in edge_ids:
@@ -256,8 +256,8 @@ def validate_gold_support(payload: object, annotation_bundles: Iterable[object])
                 continue
             claims[key] = claim
             
-        if issues:
-            return sorted(issues, key=lambda issue: (issue.path, issue.code, issue.message))
+    if issues:
+        return sorted(issues, key=lambda issue: (issue.path, issue.code, issue.message))
         
     documentary_triples: dict[tuple[str, str], tuple[str, str, str]] = {}
     
@@ -300,61 +300,61 @@ def validate_gold_support(payload: object, annotation_bundles: Iterable[object])
         
         documentary_triples[key] = triple
             
-        documentary_refs = {_claim_key(ref) for ref in gold["documentary_claims"]}
+    documentary_refs = {_claim_key(ref) for ref in gold["documentary_claims"]}
+    
+    for index, edge in enumerate(gold["core_edges"]):
+        path = f"/core_edges/{index}"
+        edge_triple = (edge["subject_id"], edge["predicate"], edge["object_id"])
+        edge_time = edge.get("valid_time")
+        time_issues = (
+            validate_temporal_order(edge_time, path=f"{path}/valid_time")
+            if edge_time is not None else []
+        )
+        issues.extend(time_issues)
         
-        for index, edge in enumerate(gold["core_edges"]):
-            path = f"/core_edges/{index}"
-            edge_triple = (edge["subject_id"], edge["predicate"], edge["object_id"])
-            edge_time = edge.get("valid_time")
-            time_issues = (
-                validate_temporal_order(edge_time, path=f"{path}/valid_time")
-                if edge_time is not None else []
-            )
-            issues.extend(time_issues)
+        for ref_index, ref in enumerate(edge["support"]):
+            ref_path = f"{path}/support/{ref_index}"
+            key = _claim_key(ref)
             
-            for ref_index, ref in enumerate(edge["support"]):
-                ref_path = f"{path}/support/{ref_index}"
-                key = _claim_key(ref)
-                
-                if key not in documentary_refs:
-                    issues.append(
-                        _issue(
-                            "support_not_documentary",
-                            ref_path,
-                            f"Support claim {key!r} is not listed in documentary_claims"
-                        )
+            if key not in documentary_refs:
+                issues.append(
+                    _issue(
+                        "support_not_documentary",
+                        ref_path,
+                        f"Support claim {key!r} is not listed in documentary_claims"
                     )
-                    continue
-                
-                triple = documentary_triples.get(key)
-                if triple is None:
-                    continue
-                
-                claim = claims[key]
-                if (
-                    claim["modality"] != "asserted" or claim["world_status"] != "entailed"
-                    or (claim["origin"] == "emergent" and claim["emergent_status"] != "compatible")
-                ):
-                    issues.append(
-                        _issue(
-                            "ineligible_core_claim",
-                            ref_path,
-                            "Claim not eligible as support for a positive fact"
-                        )
+                )
+                continue
+            
+            triple = documentary_triples.get(key)
+            if triple is None:
+                continue
+            
+            claim = claims[key]
+            if (
+                claim["modality"] != "asserted" or claim["world_status"] != "entailed"
+                or (claim["origin"] == "emergent" and claim["emergent_status"] != "compatible")
+            ):
+                issues.append(
+                    _issue(
+                        "ineligible_core_claim",
+                        ref_path,
+                        "Claim not eligible as support for a positive fact"
                     )
-                    continue
-                
-                if (
-                    triple != edge_triple or claim["proposition"].get("qualifiers", {}) != edge.get("qualifiers", {})
-                    or (not time_issues and _time_key(claim.get("valid_time")) != _time_key(edge_time))
-                ):
-                    issues.append(
-                        _issue(
-                            "support_edge_mismatch",
-                            ref_path,
-                            f"Claim {key!r} does not match core edge (claim: {triple}, {claim.get('valid_time')}, {claim['proposition'].get('qualifiers', {})}; edge: {edge_triple}, {edge_time}, {edge.get('qualifiers', {})})"
-                        )
+                )
+                continue
+            
+            if (
+                triple != edge_triple or claim["proposition"].get("qualifiers", {}) != edge.get("qualifiers", {})
+                or (not time_issues and _time_key(claim.get("valid_time")) != _time_key(edge_time))
+            ):
+                issues.append(
+                    _issue(
+                        "support_edge_mismatch",
+                        ref_path,
+                        f"Claim {key!r} does not match core edge (claim: {triple}, {claim.get('valid_time')}, {claim['proposition'].get('qualifiers', {})}; edge: {edge_triple}, {edge_time}, {edge.get('qualifiers', {})})"
                     )
+                )
                     
     issues.extend(_validate_graph_integrity(gold, mention_entities, documentary_triples))
                     
