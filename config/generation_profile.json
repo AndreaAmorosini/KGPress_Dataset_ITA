@@ -1,0 +1,69 @@
+{
+  "generation_profile_version": "1.0.0",
+  "parameter_basis": "synthetic_experimental",
+  "language": "it",
+  "default_preset": "pilot",
+  "seed": 42,
+  "thematic_clusters": [
+    "institutional",
+    "economic",
+    "cultural",
+    "territory_environment"
+  ],
+  "article_styles": {
+    "general_daily": {
+      "label": "Quotidiano generalista",
+      "description": "Apertura sul fatto principale, seguita dal contesto e dalle conseguenze rilevanti per un pubblico ampio.",
+      "weight": 1
+    },
+    "local_daily": {
+      "label": "Quotidiano locale",
+      "description": "Apertura sulle ricadute locali e sui soggetti coinvolti, con riferimenti territoriali comprensibili dal contesto.",
+      "weight": 1
+    },
+    "web_news": {
+      "label": "Testata web",
+      "description": "Apertura diretta, paragrafi brevi e sviluppo per punti informativi riconoscibili.",
+      "weight": 1
+    },
+    "news_agency": {
+      "label": "Notizia di agenzia",
+      "description": "Tono impersonale, informazioni essenziali all'inizio e attribuzioni esplicite quando previste.",
+      "weight": 1
+    }
+  },
+  "article_targets": {
+    "assigned_world_facts_per_article": 15,
+    "body_words": {
+      "min": 400,
+      "max": 800
+    }
+  },
+  "presets": {
+    "pilot": {
+      "scenarios_per_thematic_cluster": 2,
+      "articles_per_scenario": 2,
+      "split_scenario_targets": {
+        "train": 4,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "full": {
+      "scenarios_per_thematic_cluster": 5,
+      "articles_per_scenario": 5,
+      "split_scenario_targets": {
+        "train": 12,
+        "validation": 4,
+        "test": 4
+      }
+    }
+  },
+  "splits": {
+    "assignment_unit": "connected_scenario_group",
+    "keep_shared_canonical_entities_together": true,
+    "keep_shared_canonical_events_together": true,
+    "balance_thematic_clusters_when_feasible": true,
+    "when_exact_targets_are_infeasible": "keep_groups_intact_and_report_deviation"
+  }
+}

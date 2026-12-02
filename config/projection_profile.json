@@ -1,0 +1,54 @@
+{
+  "projection_version": "1.0.0",
+  "ontology_version": "1.0.0",
+  "predicate_registry_version": "1.0.0",
+  "annotations_schema_version": "1.0.0",
+  "gold_schema_version": "1.0.0",
+  "scope": {
+    "supported_kinds": ["article", "scenario", "corpus"],
+    "restrict_support_to_scope_articles": true,
+    "claim_identity": ["article_id", "claim_id"],
+    "mention_identity": ["article_id", "mention_id"]
+  },
+  "documentary_claims": {
+    "required_textual_support": "verified",
+    "require_resolved_proposition": true,
+    "resolve_endpoints_from_linked_mentions": true,
+    "allowed_modalities": ["asserted", "negated", "hedged"],
+    "allowed_world_statuses": ["entailed", "contradicted", "unknown"],
+    "representation": "claim_reference",
+    "excluded_claims": "retain_in_annotations"
+  },
+  "core_edges": {
+    "require_documentary_claim": true,
+    "required_modality": "asserted",
+    "required_world_status": "entailed",
+    "required_emergent_status": "compatible",
+    "world_fact_reference_is_sufficient": false,
+    "allow_unobserved_world_facts": false,
+    "predicate_form": "canonical",
+    "deduplication_key": [
+      "subject_id",
+      "predicate",
+      "object_id",
+      "valid_time",
+      "qualifiers"
+    ],
+    "support_merge": "union_distinct_claim_references"
+  },
+  "nodes": {
+    "allowed_support": ["resolved_mention", "documentary_claim_endpoint"],
+    "identity_and_type_source": "canonical_world_entity",
+    "labels_source": "observed_document_text",
+    "event_type_and_time_source": "document_supported_only",
+    "copy_unobserved_world_attributes": false
+  },
+  "normalization": {
+    "input_alias_source": "predicate_registry.input_aliases",
+    "timestamp_comparison": "same_instant",
+    "date_to_timestamp_coercion": false,
+    "merge_distinct_intervals": false,
+    "qualifier_key_order_matters": false,
+    "omitted_qualifiers_equal_empty_object": true
+  }
+}

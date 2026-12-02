@@ -1,0 +1,109 @@
+{
+  "world_spec_version": "1.0.0",
+  "ontology_version": "1.0.0",
+  "predicate_registry_version": "1.0.0",
+  "parameter_basis": "synthetic_experimental",
+  "timeline": {
+    "start_date": "2031-01-01",
+    "end_date": "2031-12-31",
+    "event_time_granularity": "day"
+  },
+  "identity": {
+    "name_source": "synthetic_only",
+    "stable_ids_for_same_seed_and_configuration": true,
+    "reuse_canonical_ids_across_scenarios": false,
+    "minimum_aliases_per_scenario": 2,
+    "distractors_per_scenario": {
+      "Person": 1,
+      "Organization": 1
+    }
+  },
+  "facts": {
+    "minimum_assignable_per_scenario": 21,
+    "minimum_world_only_per_scenario": 3,
+    "minimum_shared_across_all_articles_in_scenario": 3
+  },
+  "scenario_templates": {
+    "institutional": {
+      "minimum_entities_by_type": {
+        "Person": 4,
+        "Organization": 3,
+        "Location": 2,
+        "Project": 1
+      },
+      "minimum_events_by_type": {
+        "Decision": 1,
+        "Announcement": 1,
+        "ProjectMilestone": 2
+      },
+      "required_predicates": [
+        "APPROVES",
+        "MANAGES",
+        "PARTICIPATES_IN",
+        "TAKES_PLACE_IN",
+        "PRECEDES"
+      ]
+    },
+    "economic": {
+      "minimum_entities_by_type": {
+        "Person": 4,
+        "Organization": 4,
+        "Location": 2,
+        "Project": 1
+      },
+      "minimum_events_by_type": {
+        "Decision": 1,
+        "Announcement": 1,
+        "ProjectMilestone": 2
+      },
+      "required_predicates": [
+        "WORKS_FOR",
+        "FUNDS",
+        "REALIZES",
+        "PARTICIPATES_IN",
+        "PRECEDES"
+      ]
+    },
+    "cultural": {
+      "minimum_entities_by_type": {
+        "Person": 5,
+        "Organization": 3,
+        "Location": 2,
+        "Project": 1,
+        "Work": 1
+      },
+      "minimum_events_by_type": {
+        "Announcement": 1,
+        "PublicEvent": 3
+      },
+      "required_predicates": [
+        "ORGANIZES",
+        "PARTICIPATES_IN",
+        "REALIZES",
+        "TAKES_PLACE_IN",
+        "PRECEDES"
+      ]
+    },
+    "territory_environment": {
+      "minimum_entities_by_type": {
+        "Person": 4,
+        "Organization": 3,
+        "Location": 3,
+        "Project": 1,
+        "Work": 1
+      },
+      "minimum_events_by_type": {
+        "Announcement": 1,
+        "ProjectMilestone": 2,
+        "PublicEvent": 1
+      },
+      "required_predicates": [
+        "MANAGES",
+        "REALIZES",
+        "FUNDS",
+        "TAKES_PLACE_IN",
+        "PRECEDES"
+      ]
+    }
+  }
+}

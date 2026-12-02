@@ -1,0 +1,254 @@
+{
+  "evaluation_version": "1.0.0",
+  "projection_version": "1.0.0",
+  "gold_schema_version": "1.0.0",
+  "prediction_schema_version": "1.0.0",
+  "scopes": ["article", "scenario", "corpus"],
+  "matching": {
+    "entity_alignment": {
+      "strategy": "one_to_one",
+      "priority": ["shared_mention_anchor", "unique_observed_name_or_alias"],
+      "mention_anchor_key": ["article_id", "field", "start", "end"],
+      "label_normalization": ["unicode_nfc", "casefold", "collapse_whitespace"],
+      "require_type_compatibility_when_predicted": true,
+      "ambiguous_candidates": "leave_unmatched",
+      "use_unobserved_world_aliases": false
+    },
+    "event_alignment": {
+      "strategy": "one_to_one",
+      "priority": ["shared_event_mention_anchor", "unique_type_time_and_role_anchor"],
+      "ambiguous_candidates": "leave_unmatched"
+    },
+    "relation_matching": {
+      "align_endpoints_first": true,
+      "normalize_registered_input_aliases": true,
+      "use_external_ontology_mappings": false,
+      "unknown_predicates": "keep_as_unmatched",
+      "temporal_transitive_closure": false,
+      "triple_key": ["subject_id", "predicate", "object_id"],
+      "qualified_fact_key": [
+        "subject_id",
+        "predicate",
+        "object_id",
+        "valid_time",
+        "qualifiers"
+      ]
+    }
+  },
+  "aggregation": {
+    "report_each_scope_instance": true,
+    "micro_counts": "sum_counts_within_requested_scope_kind",
+    "macro_average": "mean_of_computable_scope_values",
+    "report_computable_and_total_scope_counts": true
+  },
+  "results": {
+    "statuses": ["computed", "not_computable"],
+    "required_fields": [
+      "metric_id",
+      "metric_version",
+      "scope",
+      "status",
+      "value",
+      "counts"
+    ],
+    "prf_counts": ["tp", "fp", "fn"],
+    "not_computable_value": null,
+    "not_computable_reasons": [
+      "missing_input",
+      "unsupported_scope",
+      "no_aligned_items",
+      "zero_denominator"
+    ],
+    "absent_optional_section": "missing_input",
+    "present_empty_section": "zero_predictions",
+    "missing_item_after_metric_is_enabled": "unpredicted",
+    "zero_denominator": "not_computable"
+  },
+  "metrics": {
+    "entity_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.nodes", "prediction.nodes", "entity_alignment"]
+    },
+    "entity_type_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.nodes.type", "prediction.nodes.type", "entity_alignment"]
+    },
+    "triple_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article"],
+      "requires": ["gold.core_edges", "prediction.edges_by_article", "entity_alignment"]
+    },
+    "canonical_triple_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["scenario", "corpus"],
+      "requires": ["gold.core_edges", "prediction.edges", "entity_alignment"]
+    },
+    "fact_recall": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.core_edges", "prediction.edges", "entity_alignment"],
+      "matching_key": "qualified_fact_key"
+    },
+    "unsupported_fact_rate": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.core_edges", "prediction.edges", "entity_alignment"],
+      "matching_key": "qualified_fact_key",
+      "denominator": "unique_predicted_positive_facts"
+    },
+    "entity_resolution_pairwise_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.entity_mentions", "prediction.mentions", "aligned_entity_mentions"]
+    },
+    "entity_resolution_b3_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.entity_mentions", "prediction.mentions", "aligned_entity_mentions"]
+    },
+    "entity_false_merge_pairs": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.entity_mentions", "prediction.mentions", "aligned_entity_mentions"]
+    },
+    "event_matching_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.event_nodes", "prediction.event_nodes", "event_alignment"]
+    },
+    "event_deduplication_pairwise_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.event_mentions", "prediction.event_mentions", "aligned_event_mentions"]
+    },
+    "temporal_relation_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.core_edges", "prediction.edges", "event_alignment"],
+      "canonical_predicates": ["PRECEDES"]
+    },
+    "qualifier_prf": {
+      "version": "1.0.0",
+      "mode": "core",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["aligned_edges", "prediction.edge_qualifiers"]
+    },
+    "claim_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.documentary_claims", "gold.annotations", "prediction.claims"]
+    },
+    "modality_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["aligned_claims", "prediction.claim_modalities"]
+    },
+    "attribution_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["aligned_claims", "prediction.claim_attributions"]
+    },
+    "utterance_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.utterances", "prediction.utterances"]
+    },
+    "viewpoint_membership_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["gold.viewpoints", "prediction.viewpoints", "aligned_claims"]
+    },
+    "edge_document_provenance_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["aligned_edges", "gold.edge_documents", "prediction.edge_documents"]
+    },
+    "edge_evidence_span_prf": {
+      "version": "1.0.0",
+      "mode": "extended",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": [
+        "aligned_edges",
+        "gold.annotations",
+        "gold.edge_evidence",
+        "prediction.edge_evidence"
+      ]
+    },
+    "graph_topology": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.nodes", "prediction.edges"],
+      "outputs": ["in_degree", "out_degree", "weak_components", "isolates", "density", "self_loops"]
+    },
+    "predicate_and_ontology_diagnostics": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.edges", "predicate_registry"],
+      "outputs": {
+        "unknown_predicates": [],
+        "domain_range_violations": ["prediction.nodes.type"]
+      }
+    },
+    "duplicate_diagnostics": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.nodes", "prediction.edges"],
+      "outputs": {
+        "exact_duplicate_edges": [],
+        "same_typed_label_node_pairs": ["prediction.nodes.label", "prediction.nodes.type"]
+      }
+    },
+    "temporal_consistency_diagnostics": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.edges", "predicate_registry"],
+      "outputs": {
+        "precedence_cycles": [],
+        "inconsistent_event_order": ["prediction.event_times"]
+      }
+    },
+    "provenance_coverage": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.edges", "prediction.edge_provenance"]
+    },
+    "modality_distribution": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.claims", "prediction.claim_modalities"]
+    },
+    "distribution_comparison": {
+      "version": "1.0.0",
+      "mode": "intrinsic",
+      "scopes": ["article", "scenario", "corpus"],
+      "requires": ["prediction.distribution", "explicit_reference_distribution"],
+      "distance": "total_variation"
+    }
+  }
+}

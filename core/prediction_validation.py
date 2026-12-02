@@ -102,7 +102,7 @@ def validate_prediction(
         else:
             check_article(span_article, f"{path}/article_id")
             
-        if span["end"] < span["start"]:
+        if span["end"] <= span["start"]:
             add(
                 "invalid_span_bounds",
                 path,
@@ -158,7 +158,7 @@ def validate_prediction(
         check_predicate(edge["predicate"], f"{path}/predicate")
         
         provenance = edge.get("provenance", {})
-        for ref_index, article_id in enumerate(provenance.get("articles", [])):
+        for ref_index, article_id in enumerate(provenance.get("article_ids", [])):
             check_article(article_id, f"{path}/provenance/article_ids/{ref_index}")
         for span_index, span in enumerate(provenance.get("evidence", [])):
             check_span(span, f"{path}/provenance/evidence/{span_index}")
